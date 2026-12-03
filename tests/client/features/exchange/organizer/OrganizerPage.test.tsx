@@ -14,7 +14,7 @@ test("an organizer creates an exchange, confirms the draw, and never sees assign
     IS_REACT_ACT_ENVIRONMENT: true,
   });
   const { render, screen, fireEvent, cleanup } = await import("@testing-library/react");
-  const { App } = await import("../../src/client/App");
+  const { App } = await import("../../../../../src/client/app/App");
   const exchange = { id: "demo", title: "Candle night", budget: "25", date: null, status: "open" };
   const participants = [{ id: "a", name: "Ari" }, { id: "b", name: "Leah" }];
   const originalFetch = globalThis.fetch;

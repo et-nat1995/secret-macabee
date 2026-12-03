@@ -22,7 +22,7 @@ test("opening the create form does not start the keyboard; a covered input scrol
     IS_REACT_ACT_ENVIRONMENT: true,
   });
   const { render, cleanup, screen, fireEvent } = await import("@testing-library/react");
-  const { App } = await import("../../src/client/App");
+  const { App } = await import("../../../../src/client/app/App");
   let scrolled = 0;
   try {
     render(<App />);

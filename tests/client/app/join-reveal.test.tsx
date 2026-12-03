@@ -16,7 +16,7 @@ test("a guest joins, gets a private link, and sees only their recipient after th
   });
   const { render, cleanup, screen, fireEvent } =
     await import("@testing-library/react");
-  const { App } = await import("../../src/client/App");
+  const { App } = await import("../../../src/client/app/App");
   const exchange = {
     id: "demo",
     title: "Family candle night",

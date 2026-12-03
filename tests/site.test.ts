@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { createSiteWorker } from '../../src/site.ts';
+import { createSiteWorker } from '../src/site.ts';
 
 test('serves an accessible React shell and first-party assets without exposing link fragments', async () => {
   const site = createSiteWorker({ javascript: 'console.log("mounted")', css: 'body { color: navy }' }, async () => new Response(null, { status: 204 }));

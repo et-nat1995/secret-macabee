@@ -1,0 +1,57 @@
+.screen h2 {
+  font: 400 clamp(26px, 3.4vw, 46px)/1.09 var(--serif);
+  letter-spacing: -0.046em;
+  margin-block: 10px 6px;
+}
+
+.screen {
+  background: var(--card);
+  border-radius: 13px;
+  border: 1px solid var(--linen);
+  padding: var(--card-padding);
+  box-shadow: var(--card-shadow);
+}
+
+.screen-symbol {
+  width: 39px;
+  height: 39px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  border-radius: 9px;
+  background: #e6edf3;
+  color: #314b77;
+}
+
+.screen {
+  max-width: 620px;
+  margin: 46px auto 62px;
+  width: calc(100% - 32px);
+  overflow-wrap: anywhere;
+}
+.screen-symbol {
+  margin-bottom: 18px;
+}
+.screen h1 {
+  margin: 8px 0 14px;
+  font: 400 clamp(33px, 6vw, 55px)/1.03 var(--serif);
+  letter-spacing: -0.05em;
+}
+.screen h2 {
+  font-size: clamp(22px, 4vw, 31px);
+}
+.screen p {
+  color: var(--ink-soft);
+}
+.screen .eyebrow {
+  color: var(--gold-dark);
+}
+.screen > .secondary {
+  margin-top: 16px;
+}
+
+@media (max-width: 650px) {
+  .screen {
+    margin-block: 24px 36px;
+  }
+}
