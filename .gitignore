@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.dev/
+.wrangler/
+.openai/*.local.json
+.env*
+*.sqlite*
+*.log
+/drizzle/
