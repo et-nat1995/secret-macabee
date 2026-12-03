@@ -1,6 +1,6 @@
 export type Route =
   | { view: "home" }
-  | { view: "join"; id: string }
+  | { view: "join"; id: string; token: string }
   | { view: "organize"; id: string; token: string }
   | { view: "reveal"; id: string; token: string }
   | { view: "invalid" };
@@ -14,7 +14,7 @@ export function readRoute(fragment: string): Route {
     );
   if (!match) return { view: "invalid" };
   const [, view, id, token] = match;
-  if (view === "join" && !token) return { view, id };
+  if (view === "join" && token) return { view, id, token };
   if (view === "organize" && token) return { view, id, token };
   if (view === "reveal" && token) return { view, id, token };
   return { view: "invalid" };
@@ -23,10 +23,12 @@ export function readRoute(fragment: string): Route {
 export type ExchangeLink = Extract<Route, { id: string }>;
 
 export function exchangeFragment(link: ExchangeLink): string {
-  const shareKey = "token" in link ? `.${link.token}` : "";
-  return `${link.view}=${link.id}${shareKey}`;
+  return `${link.view}=${link.id}.${link.token}`;
 }
 
-export function exchangeLink(link: ExchangeLink, location: Pick<Location, "origin" | "pathname"> = window.location): string {
+export function exchangeLink(
+  link: ExchangeLink,
+  location: Pick<Location, "origin" | "pathname"> = window.location,
+): string {
   return `${location.origin}${location.pathname}#${exchangeFragment(link)}`;
 }

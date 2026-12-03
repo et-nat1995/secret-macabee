@@ -7,7 +7,15 @@ import { errorMessage, exchangeApi } from "../api";
 import type { ExchangeLink } from "../links";
 import type { Exchange } from "../../../../domain/exchange";
 
-export function JoinPage({ id, navigate }: { id: string; navigate: (link: ExchangeLink) => void }) {
+export function JoinPage({
+  id,
+  token,
+  navigate,
+}: {
+  id: string;
+  token: string;
+  navigate: (link: ExchangeLink) => void;
+}) {
   const [exchange, setExchange] = useState<Exchange>();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -15,7 +23,8 @@ export function JoinPage({ id, navigate }: { id: string; navigate: (link: Exchan
   useEffect(() => {
     let current = true;
     setError("");
-    exchangeApi.get(id)
+    exchangeApi
+      .get(id, token)
       .then((response) => {
         if (current) setExchange(response.exchange);
       })
@@ -25,7 +34,7 @@ export function JoinPage({ id, navigate }: { id: string; navigate: (link: Exchan
     return () => {
       current = false;
     };
-  }, [id, retry]);
+  }, [id, token, retry]);
   async function join(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (busy) return;
@@ -39,7 +48,7 @@ export function JoinPage({ id, navigate }: { id: string; navigate: (link: Exchan
     setBusy(true);
     setError("");
     try {
-      const { participantToken } = await exchangeApi.join(id, {
+      const { participantToken } = await exchangeApi.join(id, token, {
         name,
         ...(wishlist ? { wishlist } : {}),
       });
@@ -88,8 +97,8 @@ export function JoinPage({ id, navigate }: { id: string; navigate: (link: Exchan
                 {busy ? "Joining…" : "Join exchange"}
               </button>
               <p className="muted">
-                Save your private link after joining. It’s how you’ll see your
-                assignment.
+                Your organizer will approve your request. Save your private link
+                to check your approval and assignment.
               </p>
             </form>
           )}

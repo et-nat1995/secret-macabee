@@ -4,7 +4,11 @@ import type { ExchangeLink } from "../exchange/links";
 import { CreateExchangeForm } from "./CreateExchangeForm";
 import { Hero } from "./Hero";
 
-export function HomePage({ navigate }: { navigate: (link: ExchangeLink) => void }) {
+export function HomePage({
+  navigate,
+}: {
+  navigate: (link: ExchangeLink) => void;
+}) {
   return (
     <>
       <Hero />
@@ -30,7 +34,7 @@ export function HomePage({ navigate }: { navigate: (link: ExchangeLink) => void 
               </span>
               <div>
                 <strong>Share one join link</strong>
-                <p>Guests enter their name and can leave a little wish list.</p>
+                <p>Guests request to join and can leave a little wish list.</p>
               </div>
             </li>
             <li>
@@ -40,7 +44,8 @@ export function HomePage({ navigate }: { navigate: (link: ExchangeLink) => void 
               <div>
                 <strong>Draw names in secret</strong>
                 <p>
-                  Each guest uses their private link to see who they’re gifting.
+                  Approve guests before the draw. Each uses a private link to
+                  see who they’re gifting.
                 </p>
               </div>
             </li>

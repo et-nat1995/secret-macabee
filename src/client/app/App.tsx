@@ -30,16 +30,54 @@ export function App() {
     document.documentElement.scrollTop = 0;
   }
 
+  function goHome() {
+    window.history.replaceState(null, "", window.location.pathname);
+    setRoute({ view: "home" });
+    document.documentElement.scrollTop = 0;
+  }
+
   function page() {
     switch (route.view) {
-      case "home": return <HomePage navigate={navigate} />;
-      case "join": return <JoinPage key={route.id} id={route.id} navigate={navigate} />;
-      case "organize": return <OrganizerPage key={route.id + "." + route.token} id={route.id} token={route.token} />;
-      case "reveal": return <RevealPage key={route.id + "." + route.token} id={route.id} token={route.token} />;
+      case "home":
+        return <HomePage navigate={navigate} />;
+      case "join":
+        return (
+          <JoinPage
+            key={route.id + "." + route.token}
+            id={route.id}
+            token={route.token}
+            navigate={navigate}
+          />
+        );
+      case "organize":
+        return (
+          <OrganizerPage
+            key={route.id + "." + route.token}
+            id={route.id}
+            token={route.token}
+            navigate={navigate}
+            goHome={goHome}
+          />
+        );
+      case "reveal":
+        return (
+          <RevealPage
+            key={route.id + "." + route.token}
+            id={route.id}
+            token={route.token}
+            navigate={navigate}
+          />
+        );
       case "invalid":
         return (
-          <Screen kicker="LINK NOT RECOGNIZED" title="This link doesn’t look right">
-            <p>Open the full invitation or private link, including everything after the #.</p>
+          <Screen
+            kicker="LINK NOT RECOGNIZED"
+            title="This link doesn’t look right"
+          >
+            <p>
+              Open the full invitation or private link, including everything
+              after the #.
+            </p>
           </Screen>
         );
     }

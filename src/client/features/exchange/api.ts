@@ -6,6 +6,10 @@ const bearer = (token: string): HeadersInit => ({
 });
 async function api<T>(url: string, init?: RequestInit): Promise<T> {
   const response = await fetch(url, init);
+  if (response.status === 410)
+    throw new Error(
+      "This link is no longer valid. Open the current link to continue.",
+    );
   const body = await response.json().catch(() => null);
   if (!response.ok || !body)
     throw new Error(
@@ -34,14 +38,39 @@ type JoinInput = { name: string; wishlist?: string };
 
 export const exchangeApi = {
   create: (input: CreateInput) =>
-    api<{ exchange: Exchange; hostToken: string }>("/api/exchanges", post(input)),
-  get: (id: string) => api<{ exchange: Exchange }>(path(id)),
-  join: (id: string, input: JoinInput) =>
-    api<{ participantToken: string }>(path(id) + "/participants", post(input)),
+    api<{ exchange: Exchange; hostToken: string }>(
+      "/api/exchanges",
+      post(input),
+    ),
+  get: (id: string, token: string) =>
+    api<{ exchange: Exchange }>(path(id), { headers: bearer(token) }),
+  join: (id: string, token: string, input: JoinInput) =>
+    api<{ participantToken: string }>(
+      path(id) + "/participants",
+      post(input, token),
+    ),
   manage: (id: string, token: string) =>
     api<Manage>(path(id) + "/manage", { headers: bearer(token) }),
   draw: (id: string, token: string) =>
     api<{ exchange: Exchange }>(path(id) + "/draw", post({}, token)),
+  invite: (id: string, token: string) =>
+    api<{ inviteToken: string }>(path(id) + "/invite", post({}, token)),
+  roster: (
+    id: string,
+    token: string,
+    participantId: string,
+    action: "approve" | "remove",
+  ) =>
+    api<object>(path(id) + "/roster", post({ participantId, action }, token)),
+  rotateOrganizer: (id: string, token: string) =>
+    api<{ hostToken: string }>(path(id) + "/organizer-link", post({}, token)),
+  rotateParticipant: (id: string, token: string) =>
+    api<{ participantToken: string }>(
+      path(id) + "/participant-link",
+      post({}, token),
+    ),
+  delete: (id: string, token: string) =>
+    api<{ deleted: true }>(path(id) + "/delete", post({}, token)),
   reveal: (id: string, token: string) =>
     api<Reveal>(path(id) + "/reveal", { headers: bearer(token) }),
 };

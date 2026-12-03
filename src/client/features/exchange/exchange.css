@@ -55,3 +55,38 @@
 .wishlist {
   white-space: pre-wrap;
 }
+
+.control-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 10px;
+}
+.guest-list {
+  list-style: none;
+  padding: 0;
+}
+.guest-list > li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0;
+  border-bottom: 1px solid var(--linen);
+}
+.guest-identity span {
+  display: block;
+  color: var(--ink-soft);
+  font-size: 12px;
+}
+.guest-list .control-actions {
+  margin: 0;
+}
+.guest-list .confirm-actions {
+  width: 100%;
+}
+.secondary.danger {
+  color: #8b302b;
+  border-color: #ae6760;
+}
