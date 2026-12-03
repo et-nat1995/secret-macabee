@@ -14,6 +14,7 @@ test("serves an accessible React shell and first-party assets without exposing l
   const html = await page.text();
   assert.match(html, /<html lang="en">/);
   assert.match(html, /<div id="root">/);
+  assert.match(html, /<title>Secret Maccabee \| Chanukah Gift Exchange<\/title>/);
   assert.doesNotMatch(html, /local-secret/);
   const asset = await site.fetch(
     new Request("https://example.test/app.js", { method: "HEAD" }),

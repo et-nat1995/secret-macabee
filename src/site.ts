@@ -1,3 +1,5 @@
+import { brandName } from "./brand";
+
 type Assets = { javascript: string; css: string };
 
 const commonHeaders = {
@@ -16,11 +18,11 @@ const shell = `<!doctype html>
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="A private Chanukah gift exchange.">
   <meta name="theme-color" content="#101d39">
-  <title>Secret Macabee | Chanukah Gift Exchange</title>
+  <title>${brandName} | Chanukah Gift Exchange</title>
   <link rel="stylesheet" href="/app.css">
   <script type="module" src="/app.js"></script>
 </head>
-<body><div id="root"></div><noscript>Enable JavaScript to use Secret Macabee.</noscript></body>
+<body><div id="root"></div><noscript>Enable JavaScript to use ${brandName}.</noscript></body>
 </html>`;
 
 export function createSiteWorker<Env>(

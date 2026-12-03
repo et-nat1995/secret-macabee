@@ -2,6 +2,7 @@ import { mkdir } from "node:fs/promises";
 import { createServer } from "node:http";
 import { DatabaseSync } from "node:sqlite";
 import { migrateLocal } from "./migrations.mjs";
+import { brandName } from "../src/brand.ts";
 import { sqliteD1 } from "./sqlite-d1.mjs";
 
 await import("./build.mjs");
@@ -42,5 +43,5 @@ const server = createServer(async (req, res) => {
   }
 });
 server.listen(port, host, () =>
-  console.log("Secret Macabee listening at http://" + host + ":" + port),
+  console.log(brandName + " listening at http://" + host + ":" + port),
 );

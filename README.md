@@ -1,4 +1,4 @@
-# Secret Macabee
+# Secret Maccabee
 
 A Chanukah gift exchange. An organizer creates an exchange, generates a
 revocable invitation link, and approves guests before drawing names. Each

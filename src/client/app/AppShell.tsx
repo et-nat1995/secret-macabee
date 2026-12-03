@@ -1,5 +1,6 @@
 import React from "react";
 import type { ReactNode } from "react";
+import { brand } from "../../brand";
 import { Icon } from "../shared/ui/Icon";
 
 export function AppShell({ children }: { children: ReactNode }) {
@@ -11,7 +12,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Icon type="spark" />
           </span>
           <span>
-            Secret <b>Macabee</b>
+            {brand.lead} <b>{brand.name}</b>
           </span>
         </a>
         <span className="header-note">EIGHT NIGHTS. ONE SECRET.</span>
