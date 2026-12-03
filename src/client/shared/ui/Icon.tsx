@@ -1,10 +1,6 @@
 import React from "react";
 
-export function Icon({
-  type,
-}: {
-  type: "spark" | "gift" | "link" | "arrow" | "lock" | "copy";
-}) {
+export function Icon({ type }: { type: "spark" | "gift" | "link" | "arrow" | "lock" | "copy" }) {
   const paths = {
     spark: (
       <>

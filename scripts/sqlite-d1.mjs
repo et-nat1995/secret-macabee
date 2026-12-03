@@ -6,9 +6,15 @@ export function sqliteD1(sqlite) {
       function bind(...args) {
         return {
           bind,
-          async first() { return statement.get(...args) ?? null; },
-          async all() { return { results: statement.all(...args) }; },
-          async run() { return { success: true, meta: { changes: statement.run(...args).changes } }; },
+          async first() {
+            return statement.get(...args) ?? null;
+          },
+          async all() {
+            return { results: statement.all(...args) };
+          },
+          async run() {
+            return { success: true, meta: { changes: statement.run(...args).changes } };
+          },
         };
       }
       return bind();

@@ -8,10 +8,7 @@ export type Route =
 export function readRoute(fragment: string): Route {
   const hash = fragment.slice(1);
   if (!hash) return { view: "home" };
-  const match =
-    /^(join|organize|reveal)=([a-zA-Z0-9_-]+)(?:\.([a-zA-Z0-9_-]+))?$/.exec(
-      hash,
-    );
+  const match = /^(join|organize|reveal)=([a-zA-Z0-9_-]+)(?:\.([a-zA-Z0-9_-]+))?$/.exec(hash);
   if (!match) return { view: "invalid" };
   const [, view, id, token] = match;
   if (view === "join" && token) return { view, id, token };

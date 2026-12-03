@@ -4,14 +4,14 @@ export type Exchange = {
   title: string;
   budget: string | null;
   date: string | null;
-  status: 'open' | 'drawn';
+  status: "open" | "drawn";
 };
 
-export type RosterStatus = 'pending' | 'approved';
+export type RosterStatus = "pending" | "approved";
 export type Participant = { id: string; name: string; status: RosterStatus };
 export type Manage = { exchange: Exchange; participants: Participant[] };
 export type Reveal = {
   participant: { name: string; status: RosterStatus };
-  exchangeStatus: Exchange['status'];
+  exchangeStatus: Exchange["status"];
   recipient: { name: string; wishlist: string | null } | null;
 };

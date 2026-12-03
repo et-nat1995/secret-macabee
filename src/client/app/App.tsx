@@ -70,14 +70,8 @@ export function App() {
         );
       case "invalid":
         return (
-          <Screen
-            kicker="LINK NOT RECOGNIZED"
-            title="This link doesn’t look right"
-          >
-            <p>
-              Open the full invitation or private link, including everything
-              after the #.
-            </p>
+          <Screen kicker="LINK NOT RECOGNIZED" title="This link doesn’t look right">
+            <p>Open the full invitation or private link, including everything after the #.</p>
           </Screen>
         );
     }

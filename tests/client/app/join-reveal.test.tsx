@@ -14,8 +14,7 @@ test("a guest joins, gets a private link, and sees only their recipient after th
     FormData: dom.window.FormData,
     IS_REACT_ACT_ENVIRONMENT: true,
   });
-  const { render, cleanup, screen, fireEvent } =
-    await import("@testing-library/react");
+  const { render, cleanup, screen, fireEvent } = await import("@testing-library/react");
   const { App } = await import("../../../src/client/app/App");
   const exchange = {
     id: "demo",
@@ -31,14 +30,8 @@ test("a guest joins, gets a private link, and sees only their recipient after th
   let drawn = false;
   let joins = 0;
   globalThis.fetch = async (path, init) => {
-    if (
-      path === "/api/exchanges/demo" ||
-      String(path).endsWith("/participants")
-    ) {
-      assert.equal(
-        new Headers(init?.headers).get("Authorization"),
-        "Bearer invite-secret",
-      );
+    if (path === "/api/exchanges/demo" || String(path).endsWith("/participants")) {
+      assert.equal(new Headers(init?.headers).get("Authorization"), "Bearer invite-secret");
     }
     if (path === "/api/exchanges/demo") return Response.json({ exchange });
     if (path === "/api/exchanges/demo/participants") {
@@ -52,19 +45,13 @@ test("a guest joins, gets a private link, and sees only their recipient after th
     }
     if (path === "/api/exchanges/demo/participant-link") {
       assert.equal(init?.method, "POST");
-      assert.equal(
-        new Headers(init?.headers).get("Authorization"),
-        "Bearer only-ari",
-      );
+      assert.equal(new Headers(init?.headers).get("Authorization"), "Bearer only-ari");
       rotations++;
       guestToken = "only-ari-new";
       return Response.json({ participantToken: guestToken });
     }
     if (path === "/api/exchanges/demo/reveal") {
-      assert.equal(
-        new Headers(init?.headers).get("Authorization"),
-        "Bearer " + guestToken,
-      );
+      assert.equal(new Headers(init?.headers).get("Authorization"), "Bearer " + guestToken);
       return Response.json({
         participant: { name: "Ari", status: approved ? "approved" : "pending" },
         exchangeStatus: drawn ? "drawn" : "open",
@@ -97,16 +84,10 @@ test("a guest joins, gets a private link, and sees only their recipient after th
     fireEvent.click(screen.getByRole("button", { name: "Check again" }));
     await screen.findByRole("heading", { name: "Leah" });
     assert.ok(screen.getByText("A puzzle"));
-    fireEvent.click(
-      screen.getByRole("button", { name: "Replace my private link" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Replace my private link" }));
     assert.equal(rotations, 0);
-    fireEvent.click(
-      screen.getByRole("button", { name: "Confirm private link replacement" }),
-    );
-    await screen.findByDisplayValue(
-      "https://exchange.example/#reveal=demo.only-ari-new",
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Confirm private link replacement" }));
+    await screen.findByDisplayValue("https://exchange.example/#reveal=demo.only-ari-new");
     assert.equal(rotations, 1);
     assert.equal(dom.window.location.search, "");
     assert.ok(screen.getByRole("heading", { name: "Leah" }));

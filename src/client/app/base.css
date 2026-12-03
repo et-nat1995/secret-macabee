@@ -61,7 +61,6 @@ svg {
   }
 }
 
-
 @media (hover: none) and (pointer: coarse) {
   body:has(form :is(input, textarea):focus) {
     /* Some embedded iPhone viewers never report the keyboard inset. */

@@ -96,23 +96,14 @@ export function OrganizerPage({
   const cancel = () => setConfirm(null);
   const confirmAction = () => void applyConfirmation();
   return (
-    <Screen
-      kicker="ORGANIZER SPACE"
-      title={data?.exchange.title ?? "Manage your exchange"}
-    >
+    <Screen kicker="ORGANIZER SPACE" title={data?.exchange.title ?? "Manage your exchange"}>
       {data && (
         <>
           <ExchangeMetadata exchange={data.exchange} />
           <div className="link-section">
             <h2>Save your organizer link</h2>
-            <p>
-              Keep this link to yourself. It’s the only way to manage this
-              exchange.
-            </p>
-            <ShareLink
-              privateLink
-              value={exchangeLink({ view: "organize", id, token })}
-            />
+            <p>Keep this link to yourself. It’s the only way to manage this exchange.</p>
+            <ShareLink privateLink value={exchangeLink({ view: "organize", id, token })} />
           </div>
           {data.exchange.status === "open" && (
             <InvitePanel
@@ -133,9 +124,7 @@ export function OrganizerPage({
             busy={busy}
             confirm={confirm}
             onRefresh={refresh}
-            onApprove={(participantId) =>
-              void updateRoster(participantId, "approve")
-            }
+            onApprove={(participantId) => void updateRoster(participantId, "approve")}
             onRequest={setConfirm}
             onConfirm={confirmAction}
             onCancel={cancel}

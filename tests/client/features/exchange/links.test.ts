@@ -1,9 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import {
-  exchangeLink,
-  readRoute,
-} from "../../../../src/client/features/exchange/links";
+import { exchangeLink, readRoute } from "../../../../src/client/features/exchange/links";
 
 test("a reveal link round-trips its secret only through the URL fragment", () => {
   const location = new URL("https://example.test/?ignore=this#old");
@@ -25,11 +22,7 @@ test("invitation, organizer and reveal links all require fragment secrets", () =
     id: "family-party",
     token: "secret",
   });
-  for (const hash of [
-    "#join=family-party",
-    "#organize=family-party",
-    "#reveal=family-party",
-  ]) {
+  for (const hash of ["#join=family-party", "#organize=family-party", "#reveal=family-party"]) {
     assert.deepEqual(readRoute(hash), { view: "invalid" }, hash);
   }
 });

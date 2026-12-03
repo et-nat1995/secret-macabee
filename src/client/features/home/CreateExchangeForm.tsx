@@ -37,10 +37,16 @@ export function CreateExchangeForm({ navigate }: { navigate: (link: ExchangeLink
   }
   return (
     <div className="create-card">
-      <h2 id="create" tabIndex={-1}>Start an exchange</h2>
+      <h2 id="create" tabIndex={-1}>
+        Start an exchange
+      </h2>
       <p>Make it yours in under a minute.</p>
       <form onSubmit={create}>
-        <FormField id="title" label="Exchange name" advance={{ label: "Next: budget", target: "budget" }}>
+        <FormField
+          id="title"
+          label="Exchange name"
+          advance={{ label: "Next: budget", target: "budget" }}
+        >
           <input
             id="title"
             name="title"
@@ -51,7 +57,12 @@ export function CreateExchangeForm({ navigate }: { navigate: (link: ExchangeLink
           />
         </FormField>
         <div className="form-pair">
-          <FormField id="budget" label="Budget" optional advance={{ label: "Next: gift date", target: "date" }}>
+          <FormField
+            id="budget"
+            label="Budget"
+            optional
+            advance={{ label: "Next: gift date", target: "date" }}
+          >
             <input
               id="budget"
               name="budget"
@@ -63,7 +74,12 @@ export function CreateExchangeForm({ navigate }: { navigate: (link: ExchangeLink
               placeholder="30.00"
             />
           </FormField>
-          <FormField id="date" label="Gift date" optional advance={{ label: "Done editing", target: "finish" }}>
+          <FormField
+            id="date"
+            label="Gift date"
+            optional
+            advance={{ label: "Done editing", target: "finish" }}
+          >
             <input id="date" name="date" type="date" />
           </FormField>
         </div>

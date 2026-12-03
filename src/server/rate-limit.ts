@@ -1,10 +1,12 @@
-import type { ApiEnv } from './env';
+import type { ApiEnv } from "./env";
 
-type Kind = 'create' | 'join' | 'read' | 'write';
-type Target = { kind: 'create'; exchangeId?: never } | {
-  kind: Exclude<Kind, 'create'>;
-  exchangeId: string;
-};
+type Kind = "create" | "join" | "read" | "write";
+type Target =
+  | { kind: "create"; exchangeId?: never }
+  | {
+      kind: Exclude<Kind, "create">;
+      exchangeId: string;
+    };
 type Counter = { bucket: string; reset_at: number; hits: number };
 type Budget = { bucket: string; resetAt: number; cap: number };
 
@@ -23,20 +25,20 @@ function resetAfter(now: number, window: number) {
 
 async function exchangeBucket(kind: Kind, id: string, resetAt: number) {
   const value = new TextEncoder().encode(`rate/v1/${kind}/${resetAt}/${id.toLowerCase()}`);
-  const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', value));
-  return 'exchange:' + Array.from(digest, (byte) => byte.toString(16).padStart(2, '0')).join('');
+  const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", value));
+  return "exchange:" + Array.from(digest, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
 function limited(retryAfter: number) {
   return Response.json(
-    { error: { message: 'Too many requests. Please wait a moment and try again.' } },
+    { error: { message: "Too many requests. Please wait a moment and try again." } },
     {
       status: 429,
       headers: {
-        'Retry-After': String(retryAfter),
-        'Cache-Control': 'private, no-store',
-        'Referrer-Policy': 'no-referrer',
-        'X-Content-Type-Options': 'nosniff',
+        "Retry-After": String(retryAfter),
+        "Cache-Control": "private, no-store",
+        "Referrer-Policy": "no-referrer",
+        "X-Content-Type-Options": "nosniff",
       },
     },
   );
@@ -61,11 +63,15 @@ export async function rateLimitRequest(
     });
   }
   if (rule.perHour) {
-    budgets.push({ bucket: `site:${target.kind}:hour`, resetAt: resetAfter(now, hour), cap: rule.perHour });
+    budgets.push({
+      bucket: `site:${target.kind}:hour`,
+      resetAt: resetAfter(now, hour),
+      cap: rule.perHour,
+    });
   }
 
   const args = budgets.flatMap(({ bucket, resetAt, cap }) => [bucket, resetAt, cap]);
-  const input = `WITH budgets(bucket, reset_at, cap) AS (VALUES ${budgets.map(() => '(?,?,?)').join(',')})`;
+  const input = `WITH budgets(bucket, reset_at, cap) AS (VALUES ${budgets.map(() => "(?,?,?)").join(",")})`;
   const atLimit = `SELECT budget.reset_at FROM budgets budget
     JOIN rate_limits used USING (bucket, reset_at) WHERE used.hits >= budget.cap`;
   // SQLite serializes the guarded write. Rejected requests increment no counter,
@@ -76,12 +82,16 @@ export async function rateLimitRequest(
      SELECT bucket, reset_at, 1 FROM budgets WHERE NOT EXISTS (${atLimit})
      ON CONFLICT (bucket, reset_at) DO UPDATE SET hits = rate_limits.hits + 1
      RETURNING bucket, reset_at, hits`,
-  ).bind(...args).all<Counter>();
+  )
+    .bind(...args)
+    .all<Counter>();
 
   if (results.length === 0) {
     const blocking = await env.DB.prepare(
       `${input} SELECT MAX(reset_at) AS retry_at FROM (${atLimit})`,
-    ).bind(...args).first<{ retry_at: number | null }>();
+    )
+      .bind(...args)
+      .first<{ retry_at: number | null }>();
     return limited(Math.max(1, Math.ceil(((blocking?.retry_at ?? resetAt) - now) / 1000)));
   }
 
@@ -92,7 +102,10 @@ export async function rateLimitRequest(
         SELECT rowid FROM rate_limits WHERE reset_at <= ?
         ORDER BY reset_at LIMIT 512
       )`,
-    ).bind(now).run().catch(() => {});
+    )
+      .bind(now)
+      .run()
+      .catch(() => {});
   }
   return null;
 }

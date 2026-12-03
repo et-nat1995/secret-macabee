@@ -16,7 +16,9 @@ export function makeDraw(ids: string[]) {
       [recipients[index], recipients[choice]] = [recipients[choice], recipients[index]];
     }
     if (recipients.every((recipient, index) => recipient !== ids[index]))
-      return JSON.stringify(Object.fromEntries(ids.map((giver, index) => [giver, recipients[index]])));
+      return JSON.stringify(
+        Object.fromEntries(ids.map((giver, index) => [giver, recipients[index]])),
+      );
   }
-  throw new Error('Could not draw names');
+  throw new Error("Could not draw names");
 }

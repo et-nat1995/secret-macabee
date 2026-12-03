@@ -25,22 +25,14 @@ export function GuestRoster({
   onConfirm: () => void;
   onCancel: () => void;
 }) {
-  const pending = participants.filter(
-    (guest) => guest.status === "pending",
-  ).length;
-  const approved = participants.filter(
-    (guest) => guest.status === "approved",
-  ).length;
+  const pending = participants.filter((guest) => guest.status === "pending").length;
+  const approved = participants.filter((guest) => guest.status === "approved").length;
   const confirmationCopy = confirmationDetails(confirm);
   return (
     <div className="link-section">
       <div className="section-row">
         <h2>Guests ({participants.length})</h2>
-        <button
-          className="secondary compact"
-          disabled={busy}
-          onClick={onRefresh}
-        >
+        <button className="secondary compact" disabled={busy} onClick={onRefresh}>
           Refresh list
         </button>
       </div>
@@ -53,11 +45,7 @@ export function GuestRoster({
             <li key={guest.id}>
               <div className="guest-identity">
                 <strong>{guest.name}</strong>
-                <span>
-                  {guest.status === "approved"
-                    ? "Approved"
-                    : "Pending approval"}
-                </span>
+                <span>{guest.status === "approved" ? "Approved" : "Pending approval"}</span>
               </div>
               {!drawn && (
                 <div className="control-actions">
@@ -87,16 +75,14 @@ export function GuestRoster({
                   </button>
                 </div>
               )}
-              {confirm?.action === "remove" &&
-                confirm.id === guest.id &&
-                confirmationCopy && (
-                  <ConfirmActions
-                    {...confirmationCopy}
-                    busy={busy}
-                    onConfirm={onConfirm}
-                    onCancel={onCancel}
-                  />
-                )}
+              {confirm?.action === "remove" && confirm.id === guest.id && confirmationCopy && (
+                <ConfirmActions
+                  {...confirmationCopy}
+                  busy={busy}
+                  onConfirm={onConfirm}
+                  onCancel={onCancel}
+                />
+              )}
             </li>
           ))}
         </ul>
@@ -105,8 +91,8 @@ export function GuestRoster({
       )}
       {drawn ? (
         <p className="notice" role="status">
-          Names are drawn. Approved guests can open their saved private links;
-          you can’t see their assignments here.
+          Names are drawn. Approved guests can open their saved private links; you can’t see their
+          assignments here.
         </p>
       ) : confirm?.action === "draw" && confirmationCopy ? (
         <ConfirmActions
@@ -125,8 +111,7 @@ export function GuestRoster({
             <Icon type="spark" /> Draw names
           </button>
           <p className="muted">
-            You’ll need at least 2 approved guests. Pending guests are not
-            included.
+            You’ll need at least 2 approved guests. Pending guests are not included.
           </p>
         </>
       )}

@@ -15,8 +15,7 @@ export function ExchangeMetadata({ exchange }: { exchange: Exchange }) {
       {exchange.budget != null && (
         <span>
           <Icon type="gift" />{" "}
-          {typeof exchange.budget === "number" ||
-          /^\d+(\.\d+)?$/.test(exchange.budget)
+          {typeof exchange.budget === "number" || /^\d+(\.\d+)?$/.test(exchange.budget)
             ? currency.format(Number(exchange.budget))
             : exchange.budget}{" "}
           budget

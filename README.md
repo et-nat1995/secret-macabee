@@ -57,19 +57,19 @@ run `node --import tsx --test tests/client/features/home/CreateExchangeForm.test
 The UI tests exercise public UI behavior in a simulated DOM; they do not
 replace a real-device release check.
 
-| Endpoint | Access |
-| --- | --- |
-| POST /api/exchanges | Create an exchange, subject to service limits |
-| GET /api/exchanges/:id | Valid invite link |
-| POST /api/exchanges/:id/participants | Valid invite link; creates a pending request |
-| GET /api/exchanges/:id/manage | Organizer link |
-| POST /api/exchanges/:id/invite | Organizer link; replaces any existing invite |
-| POST /api/exchanges/:id/roster | Organizer link; approve or remove a guest before the draw |
-| POST /api/exchanges/:id/draw | Organizer link; approved guests only |
-| GET /api/exchanges/:id/reveal | Participant link; returns that guest's status and assignment |
-| POST /api/exchanges/:id/organizer-link | Current organizer link; replaces it |
-| POST /api/exchanges/:id/participant-link | Current participant link; replaces it |
-| POST /api/exchanges/:id/delete | Organizer link; deletes the exchange and its guest records |
+| Endpoint                                 | Access                                                       |
+| ---------------------------------------- | ------------------------------------------------------------ |
+| POST /api/exchanges                      | Create an exchange, subject to service limits                |
+| GET /api/exchanges/:id                   | Valid invite link                                            |
+| POST /api/exchanges/:id/participants     | Valid invite link; creates a pending request                 |
+| GET /api/exchanges/:id/manage            | Organizer link                                               |
+| POST /api/exchanges/:id/invite           | Organizer link; replaces any existing invite                 |
+| POST /api/exchanges/:id/roster           | Organizer link; approve or remove a guest before the draw    |
+| POST /api/exchanges/:id/draw             | Organizer link; approved guests only                         |
+| GET /api/exchanges/:id/reveal            | Participant link; returns that guest's status and assignment |
+| POST /api/exchanges/:id/organizer-link   | Current organizer link; replaces it                          |
+| POST /api/exchanges/:id/participant-link | Current participant link; replaces it                        |
+| POST /api/exchanges/:id/delete           | Organizer link; deletes the exchange and its guest records   |
 
 ## Release and security notes
 

@@ -14,8 +14,8 @@ export function Hero() {
           <br />A little <em>mystery.</em>
         </h1>
         <p className="lede">
-          Bring your favorite people together for a secret Chanukah gift
-          exchange. Draw names, keep the surprise, and make someone’s night.
+          Bring your favorite people together for a secret Chanukah gift exchange. Draw names, keep
+          the surprise, and make someone’s night.
         </p>
         <div className="hero-actions">
           <a

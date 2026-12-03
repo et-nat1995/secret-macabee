@@ -13,8 +13,7 @@ test("an organizer creates an exchange, confirms the draw, and never sees assign
     FormData: dom.window.FormData,
     IS_REACT_ACT_ENVIRONMENT: true,
   });
-  const { render, screen, fireEvent, cleanup } =
-    await import("@testing-library/react");
+  const { render, screen, fireEvent, cleanup } = await import("@testing-library/react");
   const { App } = await import("../../../../../src/client/app/App");
   const exchange = {
     id: "demo",
@@ -74,9 +73,7 @@ test("an organizer creates an exchange, confirms the draw, and never sees assign
       } else {
         assert.equal(action, "remove");
         assert.equal(participantId, "c");
-        participants = participants.filter(
-          (guest) => guest.id !== participantId,
-        );
+        participants = participants.filter((guest) => guest.id !== participantId);
       }
       return Response.json({});
     }
@@ -96,9 +93,7 @@ test("an organizer creates an exchange, confirms the draw, and never sees assign
     await screen.findByRole("heading", { name: exchange.title });
     assert.equal(dom.window.location.hash, "#organize=demo.host-secret");
     assert.equal(screen.queryByRole("textbox", { name: "Join link" }), null);
-    fireEvent.click(
-      screen.getByRole("button", { name: "Generate invite link" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Generate invite link" }));
     assert.equal(
       (
         await screen.findByRole<HTMLInputElement>("textbox", {
@@ -107,23 +102,16 @@ test("an organizer creates an exchange, confirms the draw, and never sees assign
       ).value,
       "https://exchange.example/#join=demo.invite-secret-1",
     );
-    fireEvent.click(
-      screen.getByRole("button", { name: "Replace invite link" }),
-    );
-    await screen.findByDisplayValue(
-      "https://exchange.example/#join=demo.invite-secret-2",
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Replace invite link" }));
+    await screen.findByDisplayValue("https://exchange.example/#join=demo.invite-secret-2");
     assert.equal(
-      (screen.getByRole("button", { name: "Draw names" }) as HTMLButtonElement)
-        .disabled,
+      (screen.getByRole("button", { name: "Draw names" }) as HTMLButtonElement).disabled,
       true,
     );
     fireEvent.click(screen.getByRole("button", { name: "Approve Leah" }));
     await screen.findByText(/2 approved/i);
     fireEvent.click(screen.getByRole("button", { name: "Remove Uninvited" }));
-    await screen
-      .findByRole("button", { name: "Confirm removal" })
-      .then(fireEvent.click);
+    await screen.findByRole("button", { name: "Confirm removal" }).then(fireEvent.click);
     await screen.findByText(/0 pending/i);
     fireEvent.click(screen.getByRole("button", { name: "Draw names" }));
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
@@ -133,18 +121,14 @@ test("an organizer creates an exchange, confirms the draw, and never sees assign
     await screen.findByText(/you can’t see their assignments here/i);
     assert.equal(draws, 1);
     assert.equal(screen.queryByRole("textbox", { name: "Join link" }), null);
-    fireEvent.click(
-      screen.getByRole("button", { name: "Replace organizer link" }),
-    );
+    fireEvent.click(screen.getByRole("button", { name: "Replace organizer link" }));
     assert.equal(rotations, 0);
     fireEvent.click(
       screen.getByRole("button", {
         name: "Confirm organizer link replacement",
       }),
     );
-    await screen.findByDisplayValue(
-      "https://exchange.example/#organize=demo.host-new",
-    );
+    await screen.findByDisplayValue("https://exchange.example/#organize=demo.host-new");
     assert.equal(rotations, 1);
     fireEvent.click(screen.getByRole("button", { name: "Delete exchange" }));
     fireEvent.click(screen.getByRole("button", { name: "Cancel" }));

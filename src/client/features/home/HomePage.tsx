@@ -4,11 +4,7 @@ import type { ExchangeLink } from "../exchange/links";
 import { CreateExchangeForm } from "./CreateExchangeForm";
 import { Hero } from "./Hero";
 
-export function HomePage({
-  navigate,
-}: {
-  navigate: (link: ExchangeLink) => void;
-}) {
+export function HomePage({ navigate }: { navigate: (link: ExchangeLink) => void }) {
   return (
     <>
       <Hero />
@@ -44,8 +40,8 @@ export function HomePage({
               <div>
                 <strong>Draw names in secret</strong>
                 <p>
-                  Approve guests before the draw. Each uses a private link to
-                  see who they’re gifting.
+                  Approve guests before the draw. Each uses a private link to see who they’re
+                  gifting.
                 </p>
               </div>
             </li>

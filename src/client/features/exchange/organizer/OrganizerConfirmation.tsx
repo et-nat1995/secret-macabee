@@ -1,8 +1,7 @@
 import React from "react";
 
 export type Confirmation =
-  | { action: "draw" | "rotate" | "delete" }
-  | { action: "remove"; id: string; name: string };
+  { action: "draw" | "rotate" | "delete" } | { action: "remove"; id: string; name: string };
 
 export function confirmationDetails(confirm: Confirmation | null) {
   return confirm

@@ -16,7 +16,9 @@ export function keepFocusedFieldVisible(win: Window) {
     frame = win.requestAnimationFrame(() => {
       frame = undefined;
       const active = doc.activeElement as HTMLElement | null;
-      const field = active?.matches("form :is(input:not([type=hidden]), textarea):not([readonly], [disabled])")
+      const field = active?.matches(
+        "form :is(input:not([type=hidden]), textarea):not([readonly], [disabled])",
+      )
         ? active
         : null;
       const zoomed = viewport !== undefined && viewport !== null && viewport.scale !== 1;
@@ -29,7 +31,9 @@ export function keepFocusedFieldVisible(win: Window) {
 
       if (field && !zoomed && (field !== previous || inset !== previousInset)) {
         const { top, bottom } = field.getBoundingClientRect();
-        const covered = viewport && inset > 0 &&
+        const covered =
+          viewport &&
+          inset > 0 &&
           (top < viewport.offsetTop + 12 || bottom > viewport.offsetTop + viewport.height - 40);
         // Embedded web views can report only the layout viewport. On touch, anchor each newly
         // focused field once; subsequent viewport events must not undo the user's scrolling.

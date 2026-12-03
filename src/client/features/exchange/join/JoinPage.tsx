@@ -61,21 +61,22 @@ export function JoinPage({
     }
   }
   return (
-    <Screen
-      kicker="YOU’RE INVITED"
-      title={exchange?.title ?? "Join an exchange"}
-    >
+    <Screen kicker="YOU’RE INVITED" title={exchange?.title ?? "Join an exchange"}>
       {exchange ? (
         <>
           <ExchangeMetadata exchange={exchange} />
           {exchange.status === "drawn" ? (
             <p>
-              The draw is complete, so this exchange is closed. Already joined?
-              Open the private link you saved.
+              The draw is complete, so this exchange is closed. Already joined? Open the private
+              link you saved.
             </p>
           ) : (
             <form onSubmit={join}>
-              <FormField id="guest-name" label="Your name" advance={{ label: "Next: wish list", target: "wishlist" }}>
+              <FormField
+                id="guest-name"
+                label="Your name"
+                advance={{ label: "Next: wish list", target: "wishlist" }}
+              >
                 <input
                   name="name"
                   id="guest-name"
@@ -86,7 +87,12 @@ export function JoinPage({
                   placeholder="A name your group recognizes"
                 />
               </FormField>
-              <FormField id="wishlist" label="Wish list" optional advance={{ label: "Done editing", target: "finish" }}>
+              <FormField
+                id="wishlist"
+                label="Wish list"
+                optional
+                advance={{ label: "Done editing", target: "finish" }}
+              >
                 <textarea
                   name="wishlist"
                   id="wishlist"
@@ -99,18 +105,14 @@ export function JoinPage({
                 {busy ? "Joining…" : "Join exchange"}
               </button>
               <p className="muted">
-                Your organizer will approve your request. Save your private link
-                to check your approval and assignment.
+                Your organizer will approve your request. Save your private link to check your
+                approval and assignment.
               </p>
             </form>
           )}
         </>
       ) : error ? (
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => setRetry((count) => count + 1)}
-        >
+        <button type="button" className="secondary" onClick={() => setRetry((count) => count + 1)}>
           Try again
         </button>
       ) : (

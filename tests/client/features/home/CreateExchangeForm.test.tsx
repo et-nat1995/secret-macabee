@@ -35,9 +35,13 @@ test("opening the create form does not start the keyboard; a covered input scrol
     };
     input.getBoundingClientRect = () => win.DOMRect.fromRect({ y: 410, height: 48 });
     fireEvent.click(screen.getByRole("link", { name: "Start an exchange" }));
-    assert.ok(document.activeElement === formHeading, "form heading gets focus without opening the keyboard");
+    assert.ok(
+      document.activeElement === formHeading,
+      "form heading gets focus without opening the keyboard",
+    );
     input.focus();
-    const nextFrame = () => new Promise<void>((resolve) => win.requestAnimationFrame(() => resolve()));
+    const nextFrame = () =>
+      new Promise<void>((resolve) => win.requestAnimationFrame(() => resolve()));
     viewport.dispatchEvent(new win.Event("resize"));
     await nextFrame();
     assert.equal(scrolled, 0, "visible input does not jump");
@@ -49,13 +53,16 @@ test("opening the create form does not start the keyboard; a covered input scrol
     assert.equal(style.getPropertyValue("--visual-keyboard-inset"), "350px");
     input.blur();
     await nextFrame();
-    assert.equal(style.getPropertyValue("--visual-keyboard-inset"), "", "blur restores ordinary scroll space");
+    assert.equal(
+      style.getPropertyValue("--visual-keyboard-inset"),
+      "",
+      "blur restores ordinary scroll space",
+    );
   } finally {
     cleanup();
     win.close();
   }
 });
-
 
 test("mobile form advances fields even when the embedded viewport never reports the keyboard", async () => {
   const dom = new JSDOM("<!doctype html><html><body></body></html>", {
@@ -67,7 +74,11 @@ test("mobile form advances fields even when the embedded viewport never reports 
   const viewport = Object.assign(new win.EventTarget(), { height: 768, offsetTop: 0, scale: 1 });
   Object.defineProperty(win, "visualViewport", { value: viewport });
   Object.defineProperty(win.document.documentElement, "clientHeight", { value: 768 });
-  Object.assign(globalThis, { window: win, document: win.document, IS_REACT_ACT_ENVIRONMENT: true });
+  Object.assign(globalThis, {
+    window: win,
+    document: win.document,
+    IS_REACT_ACT_ENVIRONMENT: true,
+  });
   const { render, cleanup, fireEvent } = await import("@testing-library/react");
   const { App } = await import("../../../../src/client/app/App");
   const anchored: string[] = [];
@@ -82,11 +93,16 @@ test("mobile form advances fields even when the embedded viewport never reports 
         anchored.push(input.name);
       };
     }
-    const nextFrame = () => new Promise<void>((resolve) => win.requestAnimationFrame(() => resolve()));
+    const nextFrame = () =>
+      new Promise<void>((resolve) => win.requestAnimationFrame(() => resolve()));
     title.focus();
     fireEvent.change(title, { target: { value: "Family Chanukah" } });
     await nextFrame();
-    assert.deepEqual(anchored, ["title"], "touch fallback anchors the field without viewport resize");
+    assert.deepEqual(
+      anchored,
+      ["title"],
+      "touch fallback anchors the field without viewport resize",
+    );
     assert.equal(title.getAttribute("enterkeyhint"), "next");
     fireEvent.keyDown(title, { key: "Enter" });
     await nextFrame();
@@ -99,7 +115,9 @@ test("mobile form advances fields even when the embedded viewport never reports 
     await nextFrame();
     assert.equal(anchored.length, 3, "unchanged viewport events do not steal scroll");
     fireEvent.click(screen.getByRole("button", { name: "Done editing" }));
-    assert.ok(win.document.activeElement === screen.getByRole("button", { name: "Create exchange" }));
+    assert.ok(
+      win.document.activeElement === screen.getByRole("button", { name: "Create exchange" }),
+    );
     assert.equal(title.value, "Family Chanukah");
   } finally {
     cleanup();
