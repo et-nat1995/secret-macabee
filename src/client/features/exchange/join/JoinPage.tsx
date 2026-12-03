@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import type { FormEvent } from "react";
+import { FormField } from "../../../shared/ui/FormField";
 import { Alert } from "../../../shared/ui/Alert";
 import { Screen } from "../../../shared/ui/Screen";
 import { ExchangeMetadata } from "../ExchangeMetadata";
@@ -74,26 +75,27 @@ export function JoinPage({
             </p>
           ) : (
             <form onSubmit={join}>
-              <label htmlFor="guest-name">Your name</label>
-              <input
-                name="name"
-                id="guest-name"
-                required
-                maxLength={80}
-                autoComplete="name"
-                placeholder="A name your group recognizes"
-              />
-              <label htmlFor="wishlist">
-                Wish list <span>optional</span>
-              </label>
-              <textarea
-                name="wishlist"
-                id="wishlist"
-                maxLength={500}
-                rows={3}
-                placeholder="Something you’d love, or a hint for your giver"
-              />
-              <button className="button" disabled={busy}>
+              <FormField id="guest-name" label="Your name" advance={{ label: "Next: wish list", target: "wishlist" }}>
+                <input
+                  name="name"
+                  id="guest-name"
+                  required
+                  maxLength={80}
+                  autoComplete="name"
+                  enterKeyHint="next"
+                  placeholder="A name your group recognizes"
+                />
+              </FormField>
+              <FormField id="wishlist" label="Wish list" optional advance={{ label: "Done editing", target: "finish" }}>
+                <textarea
+                  name="wishlist"
+                  id="wishlist"
+                  maxLength={500}
+                  rows={3}
+                  placeholder="Something you’d love, or a hint for your giver"
+                />
+              </FormField>
+              <button type="submit" name="finish" className="button" disabled={busy}>
                 {busy ? "Joining…" : "Join exchange"}
               </button>
               <p className="muted">

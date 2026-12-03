@@ -64,6 +64,41 @@ form {
   gap: 8px;
   margin-top: 21px;
 }
+.form-field {
+  display: grid;
+  gap: 7px;
+  min-inline-size: 0;
+}
+.form-field__heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+}
+.form-field__advance {
+  display: none;
+}
+form :is(input, textarea) {
+  scroll-margin-block-start: clamp(3rem, 14vh, 8rem);
+}
+@media (hover: none) and (pointer: coarse) {
+  .form-field__advance {
+    display: inline-flex;
+    align-items: center;
+    min-block-size: 44px;
+    padding-inline: 8px;
+    border: 0;
+    background: transparent;
+    color: var(--blue);
+    font-size: 14px;
+    font-weight: 700;
+    text-align: end;
+    visibility: hidden;
+  }
+  .form-field:focus-within .form-field__advance {
+    visibility: visible;
+  }
+}
 label {
   color: var(--ink);
   display: block;

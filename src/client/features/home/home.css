@@ -150,9 +150,6 @@
     }
   }
 }
-.form-pair label {
-  margin-bottom: 7px;
-}
 
 @media (max-width: 840px) {
   .hero {
