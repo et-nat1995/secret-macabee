@@ -1,10 +1,11 @@
 import type { ApiEnv } from '../env';
 import { fail, InputError, json, payload, uuid } from '../http';
+import { rateLimitRequest } from '../rate-limit';
 import { credentials, hash, randomToken } from './credentials';
 import { makeDraw } from './draw';
 import { exchangeDate, text } from './input';
 import {
-  findInvitedExchange, findOrganizerExchange, findReveal, insertExchange, joinOpenExchange,
+  findInvitedExchange, findOrganizerExchange, findParticipantCredential, findReveal, insertExchange, joinOpenExchange,
   listParticipants, readDrawSnapshot, replaceInvite, replaceOrganizerCredential, replaceParticipantCredential,
   saveDraw, updateRoster,
 } from './repository';
@@ -19,6 +20,8 @@ export async function createExchange(request: Request, { DB }: ApiEnv) {
   const title = text(input.title, 100, 'exchange name');
   const budget = text(input.budget, 40, 'gift budget', true);
   const date = exchangeDate(input.date);
+  const limited = await rateLimitRequest(request, { DB }, { kind: 'create' });
+  if (limited) return limited;
   const hostToken = randomToken();
   const exchange = await insertExchange(DB, crypto.randomUUID(), {
     title, budget, date, hostHash: await hash(hostToken),
@@ -31,12 +34,17 @@ export async function getExchange(request: Request, { DB }: ApiEnv, id: string) 
   const inviteHash = await credentials(request);
   if (!inviteHash) return missingLink();
   const exchange = await findInvitedExchange(DB, id, inviteHash);
-  return exchange ? json({ exchange }) : invalidInvite();
+  if (!exchange) return invalidInvite();
+  return (await rateLimitRequest(request, { DB }, { kind: 'read', exchangeId: id })) ?? json({ exchange });
 }
 
 export async function joinExchange(request: Request, { DB }: ApiEnv, id: string) {
   const inviteHash = await credentials(request);
   if (!inviteHash) return missingLink();
+  const exchange = await findInvitedExchange(DB, id, inviteHash);
+  if (!exchange) return invalidInvite();
+  const limited = await rateLimitRequest(request, { DB }, { kind: 'join', exchangeId: id });
+  if (limited) return limited;
   const input = await payload(request);
   const name = text(input.name, 80, 'display name');
   const wishlist = text(input.wishlist, 1500, 'wish list', true);
@@ -46,9 +54,9 @@ export async function joinExchange(request: Request, { DB }: ApiEnv, id: string)
   }, rosterLimit);
   if (participant) return json({ participantToken }, 201);
 
-  const exchange = await findInvitedExchange(DB, id, inviteHash);
-  if (!exchange) return invalidInvite();
-  return fail(409, exchange.status === 'drawn'
+  const current = await findInvitedExchange(DB, id, inviteHash);
+  if (!current) return invalidInvite();
+  return fail(409, current.status === 'drawn'
     ? 'The names have already been drawn. This exchange is closed to new participants.'
     : 'This exchange has reached its participant limit.');
 }
@@ -58,6 +66,8 @@ export async function createInvite(request: Request, { DB }: ApiEnv, id: string)
   if (!hostHash) return missingLink();
   const exchange = await findOrganizerExchange(DB, id, hostHash);
   if (!exchange) return invalidLink();
+  const limited = await rateLimitRequest(request, { DB }, { kind: 'write', exchangeId: id });
+  if (limited) return limited;
   const inviteToken = randomToken();
   const changed = await replaceInvite(DB, id, hostHash, await hash(inviteToken));
   return changed ? json({ inviteToken }) : fail(409, 'Invites are available only before the draw.');
@@ -72,6 +82,8 @@ export async function changeRoster(request: Request, { DB }: ApiEnv, id: string)
       (action !== 'approve' && action !== 'remove')) {
     throw new InputError('Choose a valid roster entry and action.');
   }
+  const limited = await rateLimitRequest(request, { DB }, { kind: 'write', exchangeId: id });
+  if (limited) return limited;
   const changed = await updateRoster(DB, id, hostHash, participantId.toLowerCase(), action);
   return changed ? json({ updated: true }) : fail(409, 'That entry is no longer editable.');
 }
@@ -81,7 +93,8 @@ export async function manageExchange(request: Request, { DB }: ApiEnv, id: strin
   if (!hostHash) return missingLink();
   const exchange = await findOrganizerExchange(DB, id, hostHash);
   if (!exchange) return invalidLink();
-  return json({ exchange, participants: await listParticipants(DB, id) });
+  const limited = await rateLimitRequest(request, { DB }, { kind: 'read', exchangeId: id });
+  return limited ?? json({ exchange, participants: await listParticipants(DB, id) });
 }
 
 export async function revealRecipient(request: Request, { DB }: ApiEnv, id: string) {
@@ -89,6 +102,8 @@ export async function revealRecipient(request: Request, { DB }: ApiEnv, id: stri
   if (!participantHash) return missingLink();
   const row = await findReveal(DB, id, participantHash);
   if (!row) return invalidLink();
+  const limited = await rateLimitRequest(request, { DB }, { kind: 'read', exchangeId: id });
+  if (limited) return limited;
   return json({
     participant: { name: row.name, status: row.status },
     exchangeStatus: row.exchange_status,
@@ -102,6 +117,10 @@ export async function drawExchange(request: Request, { DB }: ApiEnv, id: string)
   for (let attempt = 0; attempt < 5; attempt++) {
     const snapshot = await readDrawSnapshot(DB, id, hostHash);
     if (!snapshot) return invalidLink();
+    if (attempt === 0) {
+      const limited = await rateLimitRequest(request, { DB }, { kind: 'write', exchangeId: id });
+      if (limited) return limited;
+    }
     if (snapshot.status !== 'open') return fail(409, 'This exchange has already been drawn.');
     if (snapshot.participantIds.length < 2)
       return fail(409, 'Approve at least two guests before drawing names.');
@@ -117,6 +136,9 @@ export async function drawExchange(request: Request, { DB }: ApiEnv, id: string)
 export async function rotateOrganizerLink(request: Request, { DB }: ApiEnv, id: string) {
   const currentHash = await credentials(request);
   if (!currentHash) return missingLink();
+  if (!(await findOrganizerExchange(DB, id, currentHash))) return invalidLink();
+  const limited = await rateLimitRequest(request, { DB }, { kind: 'write', exchangeId: id });
+  if (limited) return limited;
   const hostToken = randomToken();
   const row = await replaceOrganizerCredential(DB, id, currentHash, await hash(hostToken));
   return row ? json({ hostToken }) : invalidLink();
@@ -125,6 +147,9 @@ export async function rotateOrganizerLink(request: Request, { DB }: ApiEnv, id: 
 export async function rotateParticipantLink(request: Request, { DB }: ApiEnv, id: string) {
   const currentHash = await credentials(request);
   if (!currentHash) return missingLink();
+  if (!(await findParticipantCredential(DB, id, currentHash))) return invalidLink();
+  const limited = await rateLimitRequest(request, { DB }, { kind: 'write', exchangeId: id });
+  if (limited) return limited;
   const participantToken = randomToken();
   const row = await replaceParticipantCredential(DB, id, currentHash, await hash(participantToken));
   return row ? json({ participantToken }) : invalidLink();

@@ -130,6 +130,13 @@ export function replaceOrganizerCredential(db: ApiEnv['DB'], id: string, current
   ).bind(id, currentHash, nextHash, privateLinkLifetime).first<{ id: string }>();
 }
 
+export function findParticipantCredential(db: ApiEnv['DB'], id: string, tokenHash: string) {
+  return db.prepare(
+    `SELECT id FROM participants
+      WHERE exchange_id = ?1 AND token_hash = ?2 AND token_expires_at > unixepoch()`,
+  ).bind(id, tokenHash).first<{ id: string }>();
+}
+
 export function replaceParticipantCredential(db: ApiEnv['DB'], id: string, currentHash: string, nextHash: string) {
   return db.prepare(
     `UPDATE participants SET token_hash = ?3, token_expires_at = unixepoch() + ?4
