@@ -1,17 +1,17 @@
 import type { ApiEnv } from '../env';
-import { fail, json, payload } from '../http';
+import { fail, InputError, json, payload, uuid } from '../http';
 import { credentials, hash, randomToken } from './credentials';
 import { makeDraw } from './draw';
 import { exchangeDate, text } from './input';
 import {
-  findExchange, findOrganizerExchange, findReveal, insertExchange, joinOpenExchange,
-  listParticipants, readDrawSnapshot, saveDraw,
+  findInvitedExchange, findOrganizerExchange, findReveal, insertExchange, joinOpenExchange,
+  listParticipants, readDrawSnapshot, replaceInvite, saveDraw, updateRoster,
 } from './repository';
 
 const rosterLimit = 100;
 const missingLink = () => fail(401, 'Open your private link to continue.');
 const invalidLink = () => fail(403, 'This private link does not work for this exchange.');
-const notFound = () => fail(404, 'This exchange was not found.');
+const invalidInvite = () => fail(403, 'This invitation is no longer valid. Ask your organizer for a new link.');
 
 export async function createExchange(request: Request, { DB }: ApiEnv) {
   const input = await payload(request);
@@ -26,26 +26,53 @@ export async function createExchange(request: Request, { DB }: ApiEnv) {
   return json({ exchange, hostToken }, 201);
 }
 
-export async function getExchange({ DB }: ApiEnv, id: string) {
-  const exchange = await findExchange(DB, id);
-  return exchange ? json({ exchange }) : notFound();
+export async function getExchange(request: Request, { DB }: ApiEnv, id: string) {
+  const inviteHash = await credentials(request);
+  if (!inviteHash) return missingLink();
+  const exchange = await findInvitedExchange(DB, id, inviteHash);
+  return exchange ? json({ exchange }) : invalidInvite();
 }
 
 export async function joinExchange(request: Request, { DB }: ApiEnv, id: string) {
+  const inviteHash = await credentials(request);
+  if (!inviteHash) return missingLink();
   const input = await payload(request);
   const name = text(input.name, 80, 'display name');
   const wishlist = text(input.wishlist, 1500, 'wish list', true);
   const participantToken = randomToken();
-  const participant = await joinOpenExchange(DB, id, {
+  const participant = await joinOpenExchange(DB, id, inviteHash, {
     id: crypto.randomUUID(), name, wishlist, tokenHash: await hash(participantToken),
   }, rosterLimit);
   if (participant) return json({ participantToken }, 201);
 
-  const exchange = await findExchange(DB, id);
-  if (!exchange) return notFound();
+  const exchange = await findInvitedExchange(DB, id, inviteHash);
+  if (!exchange) return invalidInvite();
   return fail(409, exchange.status === 'drawn'
     ? 'The names have already been drawn. This exchange is closed to new participants.'
     : 'This exchange has reached its participant limit.');
+}
+
+export async function createInvite(request: Request, { DB }: ApiEnv, id: string) {
+  const hostHash = await credentials(request);
+  if (!hostHash) return missingLink();
+  const exchange = await findOrganizerExchange(DB, id, hostHash);
+  if (!exchange) return invalidLink();
+  const inviteToken = randomToken();
+  const changed = await replaceInvite(DB, id, hostHash, await hash(inviteToken));
+  return changed ? json({ inviteToken }) : fail(409, 'Invites are available only before the draw.');
+}
+
+export async function changeRoster(request: Request, { DB }: ApiEnv, id: string) {
+  const hostHash = await credentials(request);
+  if (!hostHash) return missingLink();
+  if (!(await findOrganizerExchange(DB, id, hostHash))) return invalidLink();
+  const { participantId, action } = await payload(request);
+  if (typeof participantId !== 'string' || !uuid.test(participantId) ||
+      (action !== 'approve' && action !== 'remove')) {
+    throw new InputError('Choose a valid roster entry and action.');
+  }
+  const changed = await updateRoster(DB, id, hostHash, participantId.toLowerCase(), action);
+  return changed ? json({ updated: true }) : fail(409, 'That entry is no longer editable.');
 }
 
 export async function manageExchange(request: Request, { DB }: ApiEnv, id: string) {
@@ -62,7 +89,8 @@ export async function revealRecipient(request: Request, { DB }: ApiEnv, id: stri
   const row = await findReveal(DB, id, participantHash);
   if (!row) return invalidLink();
   return json({
-    participant: { name: row.name },
+    participant: { name: row.name, status: row.status },
+    exchangeStatus: row.exchange_status,
     recipient: row.recipient_name === null ? null : { name: row.recipient_name, wishlist: row.wishlist },
   });
 }
@@ -75,7 +103,7 @@ export async function drawExchange(request: Request, { DB }: ApiEnv, id: string)
     if (!snapshot) return invalidLink();
     if (snapshot.status !== 'open') return fail(409, 'This exchange has already been drawn.');
     if (snapshot.participantIds.length < 2)
-      return fail(409, 'At least two people need to join before drawing names.');
+      return fail(409, 'Approve at least two guests before drawing names.');
     const exchange = await saveDraw(DB, id, hostHash, {
       version: snapshot.version,
       assignments: makeDraw(snapshot.participantIds),

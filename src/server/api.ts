@@ -1,10 +1,9 @@
 import type { ApiEnv } from './env';
-import { InputError, fail } from './http';
+import { InputError, fail, uuid } from './http';
 import {
   createExchange, getExchange, joinExchange, manageExchange, revealRecipient, drawExchange,
+  createInvite, changeRoster,
 } from './exchange/handlers';
-
-const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 
 export async function handleApi(request: Request, env: ApiEnv): Promise<Response> {
   try {
@@ -19,13 +18,17 @@ export async function handleApi(request: Request, env: ApiEnv): Promise<Response
     if (api === 'api' && exchanges === 'exchanges' && inputId && uuid.test(inputId) &&
         (parts.length === 4 || (parts.length === 5 && action))) {
       const id = inputId.toLowerCase();
-      if (!action && request.method === 'GET') return await getExchange(env, id);
+      if (!action && request.method === 'GET') return await getExchange(request, env, id);
       if (action === 'participants' && request.method === 'POST')
         return await joinExchange(request, env, id);
       if (action === 'manage' && request.method === 'GET')
         return await manageExchange(request, env, id);
       if (action === 'reveal' && request.method === 'GET')
         return await revealRecipient(request, env, id);
+      if (action === 'invite' && request.method === 'POST')
+        return await createInvite(request, env, id);
+      if (action === 'roster' && request.method === 'POST')
+        return await changeRoster(request, env, id);
       if (action === 'draw' && request.method === 'POST')
         return await drawExchange(request, env, id);
     }

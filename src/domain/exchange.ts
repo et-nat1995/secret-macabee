@@ -7,9 +7,11 @@ export type Exchange = {
   status: 'open' | 'drawn';
 };
 
-export type Participant = { id: string; name: string };
+export type RosterStatus = 'pending' | 'approved';
+export type Participant = { id: string; name: string; status: RosterStatus };
 export type Manage = { exchange: Exchange; participants: Participant[] };
 export type Reveal = {
-  participant: { name: string };
+  participant: { name: string; status: RosterStatus };
+  exchangeStatus: Exchange['status'];
   recipient: { name: string; wishlist: string | null } | null;
 };
