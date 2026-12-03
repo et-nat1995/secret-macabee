@@ -17,6 +17,15 @@ npm run dev
 
 Open http://127.0.0.1:4173. The app uses local SQLite in `.dev/`; stop the process and restart it to verify that an exchange persists. `npm run build` builds a Worker for Sites with D1 storage. To deploy your own instance, configure a Sites project in `.openai/hosting.json`.
 
+## Code checks
+
+- `npm run format` rewrites files with Prettier.
+- `npm run lint` checks TypeScript, JavaScript, and React Hooks with ESLint.
+- `npm run check` checks lint and formatting, then runs TypeScript and the tests.
+
+Run `npm run check` before opening a PR. Generated files, local data, and the
+checked-in SQL migrations are left alone by the formatter.
+
 ## Repository
 
 ```text

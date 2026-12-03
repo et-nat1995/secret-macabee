@@ -1,0 +1,11 @@
+# Generated output, local data, or managed deployment metadata.
+node_modules/
+dist/
+drizzle/
+.dev/
+.openai/
+coverage/
+package-lock.json
+
+# Applied migrations are checksummed and cannot be reformatted.
+db/
