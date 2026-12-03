@@ -5,7 +5,8 @@ import { makeDraw } from './draw';
 import { exchangeDate, text } from './input';
 import {
   findInvitedExchange, findOrganizerExchange, findReveal, insertExchange, joinOpenExchange,
-  listParticipants, readDrawSnapshot, replaceInvite, saveDraw, updateRoster,
+  listParticipants, readDrawSnapshot, replaceInvite, replaceOrganizerCredential, replaceParticipantCredential,
+  saveDraw, updateRoster,
 } from './repository';
 
 const rosterLimit = 100;
@@ -111,4 +112,20 @@ export async function drawExchange(request: Request, { DB }: ApiEnv, id: string)
     if (exchange) return json({ exchange });
   }
   return fail(409, 'The roster is changing. Try the draw again.');
+}
+
+export async function rotateOrganizerLink(request: Request, { DB }: ApiEnv, id: string) {
+  const currentHash = await credentials(request);
+  if (!currentHash) return missingLink();
+  const hostToken = randomToken();
+  const row = await replaceOrganizerCredential(DB, id, currentHash, await hash(hostToken));
+  return row ? json({ hostToken }) : invalidLink();
+}
+
+export async function rotateParticipantLink(request: Request, { DB }: ApiEnv, id: string) {
+  const currentHash = await credentials(request);
+  if (!currentHash) return missingLink();
+  const participantToken = randomToken();
+  const row = await replaceParticipantCredential(DB, id, currentHash, await hash(participantToken));
+  return row ? json({ participantToken }) : invalidLink();
 }

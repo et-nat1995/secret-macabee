@@ -2,7 +2,7 @@ import type { ApiEnv } from './env';
 import { InputError, fail, uuid } from './http';
 import {
   createExchange, getExchange, joinExchange, manageExchange, revealRecipient, drawExchange,
-  createInvite, changeRoster,
+  createInvite, changeRoster, rotateOrganizerLink, rotateParticipantLink,
 } from './exchange/handlers';
 
 export async function handleApi(request: Request, env: ApiEnv): Promise<Response> {
@@ -29,6 +29,10 @@ export async function handleApi(request: Request, env: ApiEnv): Promise<Response
         return await createInvite(request, env, id);
       if (action === 'roster' && request.method === 'POST')
         return await changeRoster(request, env, id);
+      if (action === 'organizer-link' && request.method === 'POST')
+        return await rotateOrganizerLink(request, env, id);
+      if (action === 'participant-link' && request.method === 'POST')
+        return await rotateParticipantLink(request, env, id);
       if (action === 'draw' && request.method === 'POST')
         return await drawExchange(request, env, id);
     }
