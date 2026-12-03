@@ -20,7 +20,7 @@ test("a guest joins, gets a private link, and sees only their recipient after th
   const exchange = {
     id: "demo",
     title: "Family candle night",
-    budget: 30,
+    budget: "30",
     date: null,
     status: "open",
   };

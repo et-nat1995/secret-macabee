@@ -1,6 +1,6 @@
 import React from "react";
 import { Icon } from "../../shared/ui/Icon";
-import type { Exchange } from "./types";
+import type { Exchange } from "../../../domain/exchange";
 
 const currency = new Intl.NumberFormat("en-US", {
   style: "currency",

@@ -5,7 +5,7 @@ import { Screen } from "../../../shared/ui/Screen";
 import { ExchangeMetadata } from "../ExchangeMetadata";
 import { errorMessage, exchangeApi } from "../api";
 import type { ExchangeLink } from "../links";
-import type { Exchange } from "../types";
+import type { Exchange } from "../../../../domain/exchange";
 
 export function JoinPage({ id, navigate }: { id: string; navigate: (link: ExchangeLink) => void }) {
   const [exchange, setExchange] = useState<Exchange>();

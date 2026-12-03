@@ -4,7 +4,7 @@ import { Screen } from "../../../shared/ui/Screen";
 import { ShareLink } from "../../../shared/ui/ShareLink";
 import { errorMessage, exchangeApi } from "../api";
 import { exchangeLink } from "../links";
-import type { Reveal } from "../types";
+import type { Reveal } from "../../../../domain/exchange";
 
 export function RevealPage({ id, token }: { id: string; token: string }) {
   const [data, setData] = useState<Reveal>();

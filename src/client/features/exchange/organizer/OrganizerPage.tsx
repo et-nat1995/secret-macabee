@@ -6,7 +6,7 @@ import { ShareLink } from "../../../shared/ui/ShareLink";
 import { ExchangeMetadata } from "../ExchangeMetadata";
 import { errorMessage, exchangeApi } from "../api";
 import { exchangeLink } from "../links";
-import type { Manage } from "../types";
+import type { Manage } from "../../../../domain/exchange";
 
 export function OrganizerPage({ id, token }: { id: string; token: string }) {
   const [data, setData] = useState<Manage>();

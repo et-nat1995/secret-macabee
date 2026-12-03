@@ -1,4 +1,4 @@
-import type { Exchange, Manage, Reveal } from "./types";
+import type { Exchange, Manage, Reveal } from "../../../domain/exchange";
 
 const path = (id: string) => "/api/exchanges/" + encodeURIComponent(id);
 const bearer = (token: string): HeadersInit => ({

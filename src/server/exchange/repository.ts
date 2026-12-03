@@ -1,0 +1,96 @@
+import type { ApiEnv } from '../env';
+import type { Exchange, Participant } from '../../domain/exchange';
+
+const fields = 'id, title, budget, date, status';
+
+export function insertExchange(
+  db: ApiEnv['DB'],
+  id: string,
+  values: { title: string; budget: string | null; date: string | null; hostHash: string },
+) {
+  return db.prepare(
+    `INSERT INTO exchanges (id,title,budget,date,host_token_hash)
+     VALUES (?1,?2,?3,?4,?5) RETURNING ${fields}`,
+  ).bind(id, values.title, values.budget, values.date, values.hostHash).first<Exchange>();
+}
+
+export function findExchange(db: ApiEnv['DB'], id: string) {
+  return db.prepare(`SELECT ${fields} FROM exchanges WHERE id = ?1`)
+    .bind(id).first<Exchange>();
+}
+
+export function findOrganizerExchange(db: ApiEnv['DB'], id: string, hostHash: string) {
+  return db.prepare(`SELECT ${fields} FROM exchanges WHERE id = ?1 AND host_token_hash = ?2`)
+    .bind(id, hostHash).first<Exchange>();
+}
+
+export function joinOpenExchange(
+  db: ApiEnv['DB'],
+  exchangeId: string,
+  guest: Participant & { wishlist: string | null; tokenHash: string },
+  limit: number,
+) {
+  // Check that the exchange is open in the same write as the insert.
+  return db.prepare(
+    `INSERT INTO participants (exchange_id,id,name,wishlist,token_hash)
+     SELECT id, ?2, ?3, ?4, ?5 FROM exchanges
+      WHERE id = ?1 AND status = 'open' AND roster_version < ?6
+     RETURNING id`,
+  ).bind(exchangeId, guest.id, guest.name, guest.wishlist, guest.tokenHash, limit)
+    .first<{ id: string }>();
+}
+
+export async function listParticipants(db: ApiEnv['DB'], exchangeId: string) {
+  const { results } = await db.prepare(
+    `SELECT id, name FROM participants WHERE exchange_id = ?1
+      ORDER BY name COLLATE NOCASE, id`,
+  ).bind(exchangeId).all<Participant>();
+  return results;
+}
+
+export function findReveal(db: ApiEnv['DB'], exchangeId: string, participantHash: string) {
+  return db.prepare(
+    `SELECT giver.name, recipient.name AS recipient_name, recipient.wishlist
+       FROM participants giver
+       JOIN exchanges exchange ON exchange.id = giver.exchange_id
+       LEFT JOIN participants recipient
+         ON recipient.exchange_id = giver.exchange_id
+        AND recipient.id = json_extract(exchange.assignments, '$."' || giver.id || '"')
+      WHERE giver.exchange_id = ?1 AND giver.token_hash = ?2`,
+  ).bind(exchangeId, participantHash)
+    .first<{ name: string; recipient_name: string | null; wishlist: string | null }>();
+}
+
+export async function readDrawSnapshot(db: ApiEnv['DB'], exchangeId: string, hostHash: string) {
+  // Read the roster and its version consistently without selecting existing assignments.
+  const { results } = await db.prepare(
+    `SELECT exchange.status, exchange.roster_version, participant.id AS participant_id
+       FROM exchanges exchange
+       LEFT JOIN participants participant ON participant.exchange_id = exchange.id
+      WHERE exchange.id = ?1 AND exchange.host_token_hash = ?2
+      ORDER BY participant.id`,
+  ).bind(exchangeId, hostHash)
+    .all<{ status: Exchange['status']; roster_version: number; participant_id: string | null }>();
+  const head = results[0];
+  if (!head) return null;
+  return {
+    status: head.status,
+    version: head.roster_version,
+    participantIds: results.flatMap((row) => row.participant_id ? [row.participant_id] : []),
+  };
+}
+
+export function saveDraw(
+  db: ApiEnv['DB'],
+  exchangeId: string,
+  hostHash: string,
+  snapshot: { version: number; assignments: string },
+) {
+  // Compare-and-swap on the roster version and state, or let the caller retry.
+  return db.prepare(
+    `UPDATE exchanges SET assignments = ?3, status = 'drawn'
+      WHERE id = ?1 AND host_token_hash = ?2 AND status = 'open'
+        AND roster_version = ?4
+     RETURNING ${fields}`,
+  ).bind(exchangeId, hostHash, snapshot.assignments, snapshot.version).first<Exchange>();
+}
