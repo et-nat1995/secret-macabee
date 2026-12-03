@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
+import { keepFocusedFieldVisible } from "./form-viewport";
 
 type Exchange = {
   id: string;
@@ -475,12 +476,9 @@ function Home({ jump }: { jump: (fragment: string) => void }) {
               href="#create"
               onClick={(event) => {
                 event.preventDefault();
-                document
-                  .getElementById("create")
-                  ?.scrollIntoView({ behavior: "smooth" });
-                document
-                  .getElementById("title")
-                  ?.focus({ preventScroll: true });
+                const heading = document.getElementById("create");
+                heading?.focus({ preventScroll: true });
+                heading?.scrollIntoView({ block: "start" });
               }}
             >
               Start an exchange <Icon type="arrow" />
@@ -492,7 +490,7 @@ function Home({ jump }: { jump: (fragment: string) => void }) {
         </div>
         <HeroArt />
       </section>
-      <section className="getting-started" id="create">
+      <section className="getting-started">
         <div>
           <p className="eyebrow">
             <Icon type="spark" /> HOW IT WORKS
@@ -531,7 +529,7 @@ function Home({ jump }: { jump: (fragment: string) => void }) {
           </ol>
         </div>
         <div className="create-card">
-          <h2>Start an exchange</h2>
+          <h2 id="create" tabIndex={-1}>Start an exchange</h2>
           <p>Make it yours in under a minute.</p>
           <form onSubmit={create}>
             <label htmlFor="title">Exchange name</label>
@@ -912,6 +910,7 @@ function RevealView({ id, token }: { id: string; token: string }) {
 
 export function App() {
   const [route, setRoute] = useState(readRoute);
+  useEffect(() => keepFocusedFieldVisible(window), []);
   useEffect(() => {
     function sync() {
       setRoute(readRoute());
