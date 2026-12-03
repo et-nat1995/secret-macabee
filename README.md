@@ -17,10 +17,34 @@ Open http://127.0.0.1:4173. The app uses local SQLite in `.dev/`; stop the proce
 
 ## Repository
 
-- `src/client/`: responsive React interface
-- `src/server/`: HTTP API and drawing rules
-- `db/`: SQL migrations
-- `tests/`: browser-facing React behavior, database-backed API behavior, and Worker response checks
+```text
+src/
+  client/
+    app/                    App shell, navigation, and base styles
+    features/
+      home/                 Landing page and create-exchange form
+      exchange/
+        join/               Join by invitation
+        organizer/          Roster and draw
+        reveal/             Private assignment
+    shared/                 Reusable UI and browser helpers
+  domain/                   Shared public HTTP types
+  server/
+    api.ts                  Routing and request error handling
+    exchange/               Handlers, D1 queries, tokens, and drawing
+  site.ts                   Worker shell and asset responses
+db/                         SQL migrations
+tests/                      Mirrors the tested paths in src/
+  client/app/               Cross-feature UI flows
+  client/features/          Feature behavior and links
+  server/api.test.mjs       HTTP contract against SQLite
+  site.test.ts              Worker shell and headers
+```
+
+Run `npm test` for the suite. For example, to work on the create form,
+run `node --import tsx --test tests/client/features/home/CreateExchangeForm.test.tsx`.
+The UI tests exercise public UI behavior in a simulated DOM; they do not
+replace a real-device release check.
 
 | Endpoint | Access |
 | --- | --- |

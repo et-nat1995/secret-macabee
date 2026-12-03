@@ -27,6 +27,6 @@ export function exchangeFragment(link: ExchangeLink): string {
   return `${link.view}=${link.id}${shareKey}`;
 }
 
-export function exchangeLink(link: ExchangeLink, location = window.location): string {
+export function exchangeLink(link: ExchangeLink, location: Pick<Location, "origin" | "pathname"> = window.location): string {
   return `${location.origin}${location.pathname}#${exchangeFragment(link)}`;
 }
