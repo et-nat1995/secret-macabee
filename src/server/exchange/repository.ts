@@ -144,3 +144,11 @@ export function replaceParticipantCredential(db: ApiEnv['DB'], id: string, curre
       RETURNING id`,
   ).bind(id, currentHash, nextHash, privateLinkLifetime).first<{ id: string }>();
 }
+
+export function deleteExchange(db: ApiEnv['DB'], id: string, hostHash: string) {
+  return db.prepare(
+    `DELETE FROM exchanges
+      WHERE id = ?1 AND host_token_hash = ?2 AND host_expires_at > unixepoch()
+      RETURNING id`,
+  ).bind(id, hostHash).first<{ id: string }>();
+}

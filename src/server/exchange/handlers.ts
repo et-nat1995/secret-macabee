@@ -5,7 +5,7 @@ import { credentials, hash, randomToken } from './credentials';
 import { makeDraw } from './draw';
 import { exchangeDate, text } from './input';
 import {
-  findInvitedExchange, findOrganizerExchange, findParticipantCredential, findReveal, insertExchange, joinOpenExchange,
+  deleteExchange, findInvitedExchange, findOrganizerExchange, findParticipantCredential, findReveal, insertExchange, joinOpenExchange,
   listParticipants, readDrawSnapshot, replaceInvite, replaceOrganizerCredential, replaceParticipantCredential,
   saveDraw, updateRoster,
 } from './repository';
@@ -153,4 +153,13 @@ export async function rotateParticipantLink(request: Request, { DB }: ApiEnv, id
   const participantToken = randomToken();
   const row = await replaceParticipantCredential(DB, id, currentHash, await hash(participantToken));
   return row ? json({ participantToken }) : invalidLink();
+}
+
+export async function removeExchange(request: Request, { DB }: ApiEnv, id: string) {
+  const hostHash = await credentials(request);
+  if (!hostHash) return missingLink();
+  if (!(await findOrganizerExchange(DB, id, hostHash))) return invalidLink();
+  const limited = await rateLimitRequest(request, { DB }, { kind: 'write', exchangeId: id });
+  if (limited) return limited;
+  return (await deleteExchange(DB, id, hostHash)) ? json({ deleted: true }) : invalidLink();
 }
